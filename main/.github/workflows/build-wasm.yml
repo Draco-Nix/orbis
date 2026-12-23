@@ -1,1 +1,31 @@
+name: Build Pumpkin Plugin Wasm
 
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7 #
+
+      - uses: actions/setup-python@v7 #
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install componentize-py
+        run: pip install componentize-py #
+
+      - name: Generate bindings (inspect in logs/artifacts if needed)
+        run: componentize-py --wit-path wit --world plugin bindings wit_world #
+
+      - name: Componentize Python plugin
+        run: componentize-py --wit-path wit --world plugin componentize app -o biome_monolith.wasm #
+
+      - uses: actions/upload-artifact@v7 #
+        with:
+          name: pumpkin-plugin-wasm
+          path: biome_monolith.wasm
